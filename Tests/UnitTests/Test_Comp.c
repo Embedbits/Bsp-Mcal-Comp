@@ -286,7 +286,7 @@ static void UtComp_Expect_SharedInit( void )
 
     clockState = RCC_FUNCTION_INACTIVE;
 
-    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_COMP, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_COMP, COMP_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &clockState );
     Rcc_Set_PeriphActive_ExpectAndReturn( RCC_PERIPH_COMP, RCC_REQUEST_OK );
@@ -550,7 +550,7 @@ void Ut_Comp_AllFunctions_LineWithoutComp_ReturnError( void )
     config.WindowMode  = COMP_WINDOW_MODE_INACTIVE;
     config.OutputPin   = COMP_OUT_PIN_UNUSED;
     config.Edge        = COMP_EDGE_RISING;
-    config.Callback    = NULL;
+    config.Callback    = COMP_NULL_PTR;
     config.IrqPriority = UT_COMP_IRQ_PRIO;
     config.Lock        = COMP_FUNCTION_INACTIVE;
 
@@ -602,14 +602,14 @@ void Ut_Comp_Get_DefaultConfig_ValidPointer_FillsDefaults( void )
 
 
 /**
- * \brief   Comp_Get_DefaultConfig() rejects a NULL pointer.
+ * \brief   Comp_Get_DefaultConfig() rejects a COMP_NULL_PTR pointer.
  * \par Expected results
  * COMP_REQUEST_ERROR.
  */
 void Ut_Comp_Get_DefaultConfig_NullPointer_ReturnsError( void )
 {
 #if defined(COMP1)
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_DefaultConfig( COMP_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "MCU without a comparator" );
 #endif
@@ -716,14 +716,14 @@ void Ut_Comp_Init_FullConfig_WritesEverySetting( void )
 
 
 /**
- * \brief   Comp_Init() rejects a NULL configuration before any module or register is touched.
+ * \brief   Comp_Init() rejects a COMP_NULL_PTR configuration before any module or register is touched.
  * \par Expected results
  * COMP_REQUEST_ERROR, no mock call, the configuration register stays zero.
  */
 void Ut_Comp_Init_NullPointer_ReturnsError( void )
 {
 #if defined(COMP1)
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Init( NULL ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Init( COMP_NULL_PTR ) );
     TEST_ASSERT_EQUAL_HEX32( UT_COMP_BITS_CLEAR, *UtComp_Get_CfgrAddr( COMP_PERIPH_1 ) );
 #else
     TEST_IGNORE_MESSAGE( "MCU without a comparator" );
@@ -881,7 +881,7 @@ void Ut_Comp_Init_RccStateReadFails_ReturnsError( void )
 #if defined(COMP1)
     comp_Config_t config = UtComp_Get_Config( COMP_PERIPH_1 );
 
-    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_COMP, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_COMP, COMP_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
 
     TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Init( &config ) );
@@ -904,7 +904,7 @@ void Ut_Comp_Init_NvicActiveFails_ReleasesSharedResources( void )
     comp_Config_t               config     = UtComp_Get_Config( COMP_PERIPH_1 );
     static rcc_FunctionState_t  clockState = RCC_FUNCTION_INACTIVE;
 
-    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_COMP, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_COMP, COMP_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &clockState );
     Rcc_Set_PeriphActive_ExpectAndReturn( RCC_PERIPH_COMP, RCC_REQUEST_OK );
@@ -1310,7 +1310,7 @@ void Ut_Comp_Set_PeriphInactive_InvalidState_ReturnsError( void )
 
 
 /**
- * \brief   Comp_Get_PeriphState() rejects a NULL pointer and an uninitialized instance.
+ * \brief   Comp_Get_PeriphState() rejects a COMP_NULL_PTR pointer and an uninitialized instance.
  * \par Expected results
  * COMP_REQUEST_ERROR in both cases.
  */
@@ -1322,7 +1322,7 @@ void Ut_Comp_Get_PeriphState_InvalidParameter_ReturnsError( void )
     TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_PeriphState( COMP_PERIPH_1, &state ) );
 
     UtComp_Init_Instance( COMP_PERIPH_1, COMP_FUNCTION_INACTIVE );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_PeriphState( COMP_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_PeriphState( COMP_PERIPH_1, COMP_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "MCU without a comparator" );
 #endif
@@ -1805,7 +1805,7 @@ void Ut_Comp_Settings_LockedComparator_ReturnError( void )
 
 
 /**
- * \brief   The getters reject a NULL pointer and an uninitialized instance.
+ * \brief   The getters reject a COMP_NULL_PTR pointer and an uninitialized instance.
  * \par Expected results
  * COMP_REQUEST_ERROR for every getter.
  */
@@ -1838,17 +1838,17 @@ void Ut_Comp_Getters_InvalidParameter_ReturnError( void )
 
     UtComp_Init_Instance( COMP_PERIPH_1, COMP_FUNCTION_INACTIVE );
 
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_InputPlus( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_InputMinus( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_Hysteresis( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_PowerMode( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_Polarity( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_Blanking( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_WindowMode( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_TriggerEdge( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_OutputLevel( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_LockState( COMP_PERIPH_1, NULL ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_IrqPriority( COMP_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_InputPlus( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_InputMinus( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_Hysteresis( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_PowerMode( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_Polarity( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_Blanking( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_WindowMode( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_TriggerEdge( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_OutputLevel( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_LockState( COMP_PERIPH_1, COMP_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Get_IrqPriority( COMP_PERIPH_1, COMP_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "MCU without a comparator" );
 #endif
@@ -2145,7 +2145,7 @@ void Ut_Comp_IsrHandler_EdgePending_CallsCallbackWithLevel( void )
     *UtComp_Get_IcfrAddr() = UT_COMP_BITS_CLEAR;
 #else
     *UtComp_Get_SrAddr() = UtComp_Get_SrValMask( COMP_PERIPH_1 );
-    Exti_Get_LinePending_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), NULL, EXTI_REQUEST_OK );
+    Exti_Get_LinePending_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), COMP_NULL_PTR, EXTI_REQUEST_OK );
     Exti_Get_LinePending_IgnoreArg_pendingEdge();
     Exti_Get_LinePending_ReturnThruPtr_pendingEdge( &pendingEdge );
     Exti_Set_LinePendingClear_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), EXTI_REQUEST_OK );
@@ -2187,7 +2187,7 @@ void Ut_Comp_IsrHandler_NoEdgePending_DoesNotCallCallback( void )
     (void)pendingEdge;
     *UtComp_Get_SrAddr() = UT_COMP_BITS_CLEAR;
 #else
-    Exti_Get_LinePending_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), NULL, EXTI_REQUEST_OK );
+    Exti_Get_LinePending_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), COMP_NULL_PTR, EXTI_REQUEST_OK );
     Exti_Get_LinePending_IgnoreArg_pendingEdge();
     Exti_Get_LinePending_ReturnThruPtr_pendingEdge( &pendingEdge );
 #endif
@@ -2243,7 +2243,7 @@ void Ut_Comp_IsrHandler_NoCallback_ClearsFlagOnly( void )
     *UtComp_Get_SrAddr() = COMP_SR_C1IF;
     *UtComp_Get_IcfrAddr() = UT_COMP_BITS_CLEAR;
 #else
-    Exti_Get_LinePending_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), NULL, EXTI_REQUEST_OK );
+    Exti_Get_LinePending_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), COMP_NULL_PTR, EXTI_REQUEST_OK );
     Exti_Get_LinePending_IgnoreArg_pendingEdge();
     Exti_Get_LinePending_ReturnThruPtr_pendingEdge( &pendingEdge );
     Exti_Set_LinePendingClear_ExpectAndReturn( UtComp_Get_ExtiLine( COMP_PERIPH_1 ), EXTI_REQUEST_OK );
@@ -2264,7 +2264,7 @@ void Ut_Comp_IsrHandler_NoCallback_ClearsFlagOnly( void )
 /**
  * \brief   Comp_Set_IrqCallback() stores or removes the callback and rejects an uninitialized instance.
  * \par Expected results
- * COMP_REQUEST_OK for a callback and for NULL on an initialized instance, COMP_REQUEST_ERROR otherwise.
+ * COMP_REQUEST_OK for a callback and for COMP_NULL_PTR on an initialized instance, COMP_REQUEST_ERROR otherwise.
  */
 void Ut_Comp_Set_IrqCallback_NullAndUninitialized_Handled( void )
 {
@@ -2273,7 +2273,7 @@ void Ut_Comp_Set_IrqCallback_NullAndUninitialized_Handled( void )
 
     UtComp_Init_Instance( COMP_PERIPH_1, COMP_FUNCTION_INACTIVE );
     TEST_ASSERT_EQUAL( COMP_REQUEST_OK, Comp_Set_IrqCallback( COMP_PERIPH_1, UtComp_IrqCallback ) );
-    TEST_ASSERT_EQUAL( COMP_REQUEST_OK, Comp_Set_IrqCallback( COMP_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( COMP_REQUEST_OK, Comp_Set_IrqCallback( COMP_PERIPH_1, COMP_NULL_PTR ) );
     TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Set_IrqCallback( COMP_PERIPH_CNT, UtComp_IrqCallback ) );
 #else
     TEST_IGNORE_MESSAGE( "MCU without a comparator" );
@@ -2303,7 +2303,7 @@ void Ut_Comp_IrqPriority_SetAndGet_ForwardToNvic( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( COMP_NVIC_IRQ, UT_COMP_OTHER_IRQ_PRIO, NVIC_REQUEST_ERROR );
     TEST_ASSERT_EQUAL( COMP_REQUEST_ERROR, Comp_Set_IrqPriority( COMP_PERIPH_1, UT_COMP_OTHER_IRQ_PRIO ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( COMP_NVIC_IRQ, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( COMP_NVIC_IRQ, COMP_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &irqPrio );
     TEST_ASSERT_EQUAL( COMP_REQUEST_OK, Comp_Get_IrqPriority( COMP_PERIPH_1, &readPrio ) );

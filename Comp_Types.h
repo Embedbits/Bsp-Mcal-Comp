@@ -300,10 +300,10 @@ typedef struct
     comp_PowerMode_t     PowerMode;   /**< Speed / consumption mode                                       */
     comp_Polarity_t      Polarity;    /**< Polarity of the output                                         */
     comp_Blanking_t      Blanking;    /**< Blanking source of the output                                  */
-    comp_WindowMode_t    WindowMode;  /**< Window mode (COMP_PERIPH_1 only, the pair must be initialised)  */
+    comp_WindowMode_t    WindowMode;  /**< Window mode (COMP_PERIPH_1 only, the pair must be initialised) */
     comp_OutPin_t        OutputPin;   /**< Output pin, COMP_OUT_PIN_UNUSED when the output stays internal */
     comp_Edge_t          Edge;        /**< Edge of the output that raises the interrupt                   */
-    comp_IrqCallback_t * Callback;    /**< Edge callback, NULL for none                                   */
+    comp_IrqCallback_t * Callback;    /**< Edge callback, COMP_NULL_PTR for none                          */
     comp_IrqPrio_t       IrqPriority; /**< NVIC priority of the (shared) comparator interrupt             */
     comp_FunctionState_t Lock;        /**< COMP_FUNCTION_ACTIVE locks the configuration at the enable     */
 }   comp_Config_t;

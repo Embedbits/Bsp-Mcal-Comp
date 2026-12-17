@@ -42,7 +42,7 @@ typedef struct
     comp_Polarity_t      Polarity;      /**< Selected polarity                                                */
     comp_Blanking_t      Blanking;      /**< Selected blanking source                                         */
     comp_Edge_t          Edge;          /**< Selected interrupt edge                                          */
-    comp_IrqCallback_t * Callback;      /**< Edge callback, NULL for none                                     */
+    comp_IrqCallback_t * Callback;      /**< Edge callback, COMP_NULL_PTR for none                            */
     dwt_CounterValue_t   StartupCycle;  /**< Value of the cycle counter at the enable                         */
     comp_Time_us_t       StartupTimeUs; /**< Start-up time of the power mode selected at the enable           */
 }   comp_Runtime_t;

@@ -145,7 +145,7 @@ static const comp_RegValue_t comp_PowerReg[ COMP_POWER_CNT ] =
 };
 
 /** \brief Start-up time tSTART of every power mode, in microseconds (maximum of the datasheet) */
-static const comp_Time_us_t comp_StartupTime_us[ COMP_POWER_CNT ] =
+static const comp_Time_us_t comp_StartupTimeUs[ COMP_POWER_CNT ] =
 {
     COMP_STARTUP_HIGH_SPEED_US,      /**< COMP_POWER_HIGH_SPEED      */
     COMP_STARTUP_MEDIUM_US,          /**< COMP_POWER_MEDIUM          */
@@ -468,7 +468,7 @@ comp_RequestState_t Comp_Set_PeriphActive( comp_PeriphId_t periphId )
             runtime->Enabled       = COMP_FUNCTION_ACTIVE;
             runtime->Ready         = COMP_FUNCTION_INACTIVE;
             runtime->StartupCycle  = Dwt_Get_CycleCounter();
-            runtime->StartupTimeUs = comp_StartupTime_us[ runtime->PowerMode ];
+            runtime->StartupTimeUs = comp_StartupTimeUs[ runtime->PowerMode ];
 
             const comp_RegValue_t scalerBit = Comp_Get_RegBit( periphId, COMP_REG_CFGR, COMP_CFGR1_SCALEN );
 
@@ -580,7 +580,7 @@ comp_RequestState_t Comp_Set_PeriphInactive( comp_PeriphId_t periphId )
  * \param periphId  [in]  : Instance identification.
  * \param compState [out] : Pointer receiving the state.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_PeriphState( comp_PeriphId_t periphId, comp_State_t * const compState )
 {
@@ -694,7 +694,7 @@ comp_RequestState_t Comp_Set_InputPlus( comp_PeriphId_t periphId, comp_InputPlus
  * \param periphId  [in]  : Instance identification.
  * \param inputPlus [out] : Pointer receiving the input.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_InputPlus( comp_PeriphId_t periphId, comp_InputPlus_t * const inputPlus )
 {
@@ -780,7 +780,7 @@ comp_RequestState_t Comp_Set_InputMinus( comp_PeriphId_t periphId, comp_InputMin
  * \param periphId   [in]  : Instance identification.
  * \param inputMinus [out] : Pointer receiving the input.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_InputMinus( comp_PeriphId_t periphId, comp_InputMinus_t * const inputMinus )
 {
@@ -856,7 +856,7 @@ comp_RequestState_t Comp_Set_Hysteresis( comp_PeriphId_t periphId, comp_Hysteres
  * \param periphId   [in]  : Instance identification.
  * \param hysteresis [out] : Pointer receiving the level.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_Hysteresis( comp_PeriphId_t periphId, comp_Hysteresis_t * const hysteresis )
 {
@@ -942,7 +942,7 @@ comp_RequestState_t Comp_Set_PowerMode( comp_PeriphId_t periphId, comp_PowerMode
  * \param periphId  [in]  : Instance identification.
  * \param powerMode [out] : Pointer receiving the mode.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_PowerMode( comp_PeriphId_t periphId, comp_PowerMode_t * const powerMode )
 {
@@ -1018,7 +1018,7 @@ comp_RequestState_t Comp_Set_Polarity( comp_PeriphId_t periphId, comp_Polarity_t
  * \param periphId [in]  : Instance identification.
  * \param polarity [out] : Pointer receiving the polarity.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_Polarity( comp_PeriphId_t periphId, comp_Polarity_t * const polarity )
 {
@@ -1104,7 +1104,7 @@ comp_RequestState_t Comp_Set_Blanking( comp_PeriphId_t periphId, comp_Blanking_t
  * \param periphId [in]  : Instance identification.
  * \param blanking [out] : Pointer receiving the blanking source.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_Blanking( comp_PeriphId_t periphId, comp_Blanking_t * const blanking )
 {
@@ -1186,7 +1186,7 @@ comp_RequestState_t Comp_Set_WindowMode( comp_PeriphId_t periphId, comp_WindowMo
  * \param periphId   [in]  : Instance identification.
  * \param windowMode [out] : Pointer receiving the window mode.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_WindowMode( comp_PeriphId_t periphId, comp_WindowMode_t * const windowMode )
 {
@@ -1221,7 +1221,7 @@ comp_RequestState_t Comp_Get_WindowMode( comp_PeriphId_t periphId, comp_WindowMo
  * \param periphId    [in]  : Instance identification.
  * \param outputLevel [out] : Pointer receiving the level.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_OutputLevel( comp_PeriphId_t periphId, comp_Level_t * const outputLevel )
 {
@@ -1316,7 +1316,7 @@ comp_RequestState_t Comp_Set_TriggerEdge( comp_PeriphId_t periphId, comp_Edge_t 
  * \param periphId [in]  : Instance identification.
  * \param edge     [out] : Pointer receiving the edge.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_TriggerEdge( comp_PeriphId_t periphId, comp_Edge_t * const edge )
 {
@@ -1443,7 +1443,7 @@ comp_RequestState_t Comp_Set_IrqInactive( comp_PeriphId_t periphId )
  * \brief Sets the edge callback (called from the interrupt with the instance and the output level).
  *
  * \param periphId [in] : Instance identification.
- * \param callback [in] : Callback, NULL for none.
+ * \param callback [in] : Callback, COMP_NULL_PTR for none.
  *
  * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance.
  */
@@ -1519,7 +1519,7 @@ comp_RequestState_t Comp_Set_IrqPriority( comp_PeriphId_t periphId, comp_IrqPrio
  * \param periphId    [in]  : Instance identification.
  * \param irqPriority [out] : Pointer receiving the priority.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_IrqPriority( comp_PeriphId_t periphId, comp_IrqPrio_t * const irqPriority )
 {
@@ -1623,7 +1623,7 @@ comp_RequestState_t Comp_Set_Lock( comp_PeriphId_t periphId )
  * \param periphId  [in]  : Instance identification.
  * \param lockState [out] : Pointer receiving the lock state.
  *
- * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a NULL pointer.
+ * \return COMP_REQUEST_OK on success, COMP_REQUEST_ERROR for an uninitialized instance or a COMP_NULL_PTR pointer.
  */
 comp_RequestState_t Comp_Get_LockState( comp_PeriphId_t periphId, comp_FunctionState_t * const lockState )
 {
@@ -1781,7 +1781,7 @@ void Comp_IsrHandler( void )
  *
  * \param periphId [in] : Instance identification.
  *
- * \return Pointer to the state, NULL for an invalid or uninitialized instance.
+ * \return Pointer to the state, COMP_NULL_PTR for an invalid or uninitialized instance.
  */
 static comp_Runtime_t * Comp_Get_Runtime( comp_PeriphId_t periphId )
 {
@@ -1795,12 +1795,12 @@ static comp_Runtime_t * Comp_Get_Runtime( comp_PeriphId_t periphId )
         }
         else
         {
-            /* The instance is not initialized, runtime stays NULL */
+            /* The instance is not initialized, runtime stays COMP_NULL_PTR */
         }
     }
     else
     {
-        /* Invalid instance, runtime stays NULL */
+        /* Invalid instance, runtime stays COMP_NULL_PTR */
     }
 
     return ( runtime );
@@ -1813,7 +1813,7 @@ static comp_Runtime_t * Comp_Get_Runtime( comp_PeriphId_t periphId )
  *
  * \param periphId [in] : Instance identification.
  *
- * \return Pointer to the state, NULL when the configuration cannot be changed.
+ * \return Pointer to the state, COMP_NULL_PTR when the configuration cannot be changed.
  */
 static comp_Runtime_t * Comp_Get_ConfigRuntime( comp_PeriphId_t periphId )
 {
@@ -1834,7 +1834,7 @@ static comp_Runtime_t * Comp_Get_ConfigRuntime( comp_PeriphId_t periphId )
     }
     else
     {
-        /* The instance is not available, runtime stays NULL */
+        /* The instance is not available, runtime stays COMP_NULL_PTR */
     }
 
     return ( runtime );
@@ -2082,7 +2082,7 @@ static comp_RequestState_t Comp_Check_Config( const comp_Config_t * const compCo
     }
     else
     {
-        /* NULL pointer, no action required */
+        /* COMP_NULL_PTR pointer, no action required */
     }
 
     return ( retState );
