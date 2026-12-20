@@ -14,7 +14,7 @@ This README is the landing page and the **specification of the interface** (mast
 own README with everything that is specific to the family: the instances of the device, their settings and the status of
 the implementation.
 
-> **Status: design.** No implementation exists yet, the interface below is a proposal. Stories and branches follow.
+> **Status (STM32H7, branch `Dev/STM32H7`): implemented** - port of the STM32H5 module: inputs, hysteresis, power mode, polarity, blanking, output pin, window mode, lock and edge interrupt. The module compiles without warnings for the 22 STM32H7 lines, the Cortex-M4 of the 6 dual-core lines and the 4 STM32H7R / STM32H7S lines (no comparator). The interface below stays the specification (deviations of the STM32H7 version are listed in *STM32H7 implementation notes*).
 
 ---
 
@@ -87,10 +87,10 @@ master.
 
 | Family | Branch | Comparators | Status |
 |---|---|---|---|
-| STM32H5 | `Dev/STM32H5` | `COMP1` on STM32H503, H543, H553 and the H5E / H5F lines: pins, `DAC` output and `VREFINT` (and 1/4, 1/2, 3/4) as the inverting input, three non-inverting pins, hysteresis, power modes, polarity, blanking by timer and LPTIM outputs, outputs to the timer capture, `OCREF_CLR` and break inputs, edge interrupt with wake-up | planned (first) |
+| STM32H5 | `Dev/STM32H5` | `COMP1` on STM32H503, `COMP1` and `COMP2` on STM32H543, H553 and the H5E / H5F lines (no comparator on H523, H533, H562, H563, H573): pins, `DAC` output and `VREFINT` (and 1/4, 1/2, 3/4) as the inverting input, two (STM32H503: three) non-inverting pins, hysteresis, power modes, polarity, blanking by timer and LPTIM outputs, window mode of the pair, output pins, edge interrupt with wake-up | implemented (unit tests, integration tests compiled) |
 | STM32G4 | `Dev/STM32G4` | `COMP1` ... `COMP7`, window mode of the pairs, hysteresis levels, blanking, the inputs include the internal DAC channels and `VREFINT` fractions | planned |
 | STM32L4 | `Dev/STM32L4` | `COMP1`, `COMP2`, window mode, power modes | planned |
-| STM32H7 | `Dev/STM32H7` | `COMP1`, `COMP2`, window mode | planned |
+| STM32H7 | `Dev/STM32H7` | `COMP1` and `COMP2` on every classic STM32H7 line (none on STM32H7R / STM32H7S): pins, `DAC1` outputs and `VREFINT` (and 1/4, 1/2, 3/4) as the inverting input, two non-inverting pins (STM32H7A3 / H7B0 / H7B3: also `DAC2`, temperature, `VBAT / 4`, `VDDA`), hysteresis, power modes, polarity, blanking by timer outputs, window mode without window output, output pins, edge interrupt with wake-up | implemented |
 | STM32U5 | `Dev/STM32U5` | `COMP1`, `COMP2`, window mode | planned |
 | STM32U3 | `Dev/STM32U3` | device dependent | planned |
 | STM32F4, STM32F7 | `Dev/STM32F4`, `Dev/STM32F7` | no comparator on the device - the module is a stub that returns `COMP_REQUEST_ERROR` | planned |
@@ -202,7 +202,8 @@ compConfig.Lock       = COMP_FUNCTION_ACTIVE;                /* cannot be disabl
 
 - **Start-up time.** After the enable the comparator needs a time (it depends on the power mode) before the output is valid.
   The module blocks the edge interrupt and reports `COMP_STATE_STARTING` during it; with the ultra-low-power mode the
-  start-up and the propagation delay are the longest.
+  start-up and the propagation delay are the longest. The start-up time is 5 us (high-speed), 20 us (medium) or 80 us
+  (ultra-low-power) and is measured with the cycle counter of the `Dwt` module.
 - **Propagation delay and hysteresis.** The speed / consumption mode sets the delay; the hysteresis protects against the
   oscillation of the output around the threshold but shifts the thresholds. The numbers are in the datasheet of the device.
 - **Pins.** The input pins must be in the analog mode (the module does it) and the output pin in the alternate function mode.
@@ -216,12 +217,51 @@ compConfig.Lock       = COMP_FUNCTION_ACTIVE;                /* cannot be disabl
 
 ---
 
+## STM32H7 implementation notes
+
+The STM32H7 version is the port of the STM32H5 module (the same interface; RM0433, RM0399, RM0455, RM0468 chapter
+COMP). What is specific to the family and where it differs from the proposal of the master README:
+
+| Item | STM32H7 |
+|---|---|
+| Instances | `COMP1` and `COMP2` on every classic STM32H7 line (one configuration register `COMP_CFGRx` each, the status, interrupt clear and option registers of `COMP12` are shared). STM32H7R / STM32H7S have no comparator: every function returns `COMP_REQUEST_ERROR`. Clock rcc_pclk4 (`RCC_PERIPH_COMP12`). |
+| Inputs | The items of `comp_InputPlus_t` / `comp_InputMinus_t` hold the instance, the selection code and the pin: `Comp_Init` and `Comp_Set_InputPlus` / `Comp_Set_InputMinus` switch the pin to the analog mode. The pin functions are `Comp_InitInputPlusGpio`, `Comp_InitInputMinusGpio` and `Comp_InitOutputGpio` (the master README names one `Comp_InitInputGpio`, the two lists have different types). |
+| Internal inputs | Inverting: `COMP_INPUT_MINUS_DAC1_CH1`, `COMP_INPUT_MINUS_DAC1_CH2`, `COMP_INPUT_MINUS_VREFINT`, `_VREFINT_QUARTER`, `_VREFINT_HALF`, `_VREFINT_THREE_QUARTERS` (the scaler is enabled by the selection). STM32H7A3 / H7B0 / H7B3 only (RM0455): non-inverting `COMP_INPUT_PLUS_COMP1_DAC2_CH1` (`INP2SEL`, the pins of `COMP1` float then), inverting `COMP_INPUT_MINUS_COMP1_TEMPERATURE`, `COMP_INPUT_MINUS_COMP1_VBAT_QUARTER`, `COMP_INPUT_MINUS_COMP2_DAC2_CH1`, `COMP_INPUT_MINUS_COMP2_VDDA`. The DAC, the internal reference and the sources of the inputs 8 / 9 are not configured by this module. |
+| Hysteresis, power mode | Four hysteresis levels, three power modes: `COMP_POWER_LOW_POWER` is rejected (`PWRMODE` 01 and 10 are both the medium mode). The values in mV and the delays are in the datasheet of the device. |
+| Blanking | The same sources for both comparators: `COMP_BLANKING_TIM1_OC5`, `TIM2_OC3`, `TIM3_OC3`, `TIM3_OC4`, `TIM8_OC5`, `TIM15_OC1`. |
+| Window mode | `Comp_Set_WindowMode( COMP_PERIPH_1, COMP_WINDOW_MODE_ACTIVE )`: `COMP2` takes the non-inverting input of `COMP1` (`WINMODE` of `COMP_CFGR2`). STM32H7 has no window output (no `WINOUT` as on STM32H5): both comparators keep their own output, the application combines them. Both comparators must be initialized, disabled and unlocked. In `comp_Config_t` the window mode is accepted on `COMP_PERIPH_1` when `COMP2` is initialized already. |
+| Start-up | The comparator has no ready flag. The start-up time tSTART of the datasheet (DS13313 table 96, DS12110 table 186, maximum: 5 us in the high-speed, 20 us in the medium and 80 us in the ultra-low-power mode) is measured with the cycle counter of the `Dwt` module: `Comp_Set_PeriphActive` stores the counter value, `Comp_Task` compares the elapsed time (`Dwt_Get_ElapsedTime_us`) with the time of the power mode selected at the enable; when the inverting input is the scaler (`SCALEN`: VREFINT and its fractions, the default) the start-up time of the scaler (tSTART_SCALER, 250 us maximum) is used instead. The length of the start-up does not depend on how often `Comp_Task` is called. `Comp_Init` returns `COMP_REQUEST_ERROR` when the cycle counter does not run (`Dwt_Get_State`): the application initializes `Dwt` (`Dwt_Init` with the cycle counter active) and the clock (`Rcc_Init`, which sets `SystemCoreClock`) first. Limits: `Dwt_Reset_CycleCounter` shall not be called while a comparator starts; when the counter stops (Sleep, Stop) the start-up gets longer, never shorter; when `Dwt` is deinitialized during the start-up, it does not end. |
+| Interrupt | The edge is detected by the configurable EXTI line of the comparator (line 20 `COMP1`, 21 `COMP2`: rising, falling or both edges) and raises the vector `COMP` (`COMP1`, `COMP2` and their EXTI lines share it, so one priority: `Comp_Set_IrqPriority` of either instance sets it); on the Cortex-M4 of the dual-core lines the Exti module uses the registers of that core. The interrupt enable bit `ITEN` of the comparator (the `comp_it` route without the wake-up from Stop) is not used. The edge callback gets the output level read in the interrupt. `Comp_Set_IrqActive` during the start-up only requests the interrupt, `Comp_Task` arms it when the start-up is over. The EXTI route wakes the MCU up from the Stop mode (RM0468 Table 277). |
+| Lock | The lock requested in `comp_Config_t` is written together with the enable. `Comp_Set_Lock` locks an enabled comparator, a disabled one is rejected (it could never be enabled again). A locked comparator cannot be deinitialized or disabled (the lock also freezes `COMP_OR`). The interrupt calls stay allowed (the EXTI line is outside the lock). |
+| Getters | They return the values of the last successful set (every set is verified by reading the register back) and an error for an uninitialized instance. `Comp_Get_OutputLevel` returns `COMP_LEVEL_INVALID` while the comparator is disabled or starting. |
+| Device errata | ES0392, ES0445, ES0478 and ES0491 list no COMP erratum. |
+
+### Pins of the inputs and outputs
+
+The pins come from the STM32CubeMX database and are the same on every STM32H7 line with the comparators (checked for
+the 22 lines); the numbering of the pin inputs (`IO1`, `IO2`) follows the input numbers of the reference manuals.
+
+| Comparator | Non-inverting `IO1` / `IO2` | Inverting `IO1` / `IO2` | Output pins (AF13) |
+|---|---|---|---|
+| `COMP1` | PB0 / PB2 | PB1 / PC4 | PC5, PE12 |
+| `COMP2` | PE9 / PE11 | PE10 / PE7 | PE8, PE13 |
+
+### Not verified
+
+The integration tests run on NUCLEO-H7A3ZI-Q and NUCLEO-H755ZI-Q: the start-up, the settings, the lock, the
+window mode, the arming of the EXTI line and (STM32H7A3) the `INP2SEL` input against the real registers. The output
+level against a known voltage and an interrupt raised by an output edge are not verified on hardware (no STM32H7 board
+of the IT agent has a known voltage on a comparator input).
+
+---
+
 ## Dependencies
 
 - **Rcc** - peripheral clock and reset
 - **Exti** - the interrupt and the wake-up line of the comparator output
 - **Nvic** - interrupt
 - **Gpio** - input pins in the analog mode, the output pin
+- **Dwt** - cycle counter as the time base of the start-up time (`Core/Dwt`)
 - **Dac** - the DAC channel used as a threshold (configured by its own module)
 - **RAL (Register Abstraction Layer)** - used internally to access the registers
 
